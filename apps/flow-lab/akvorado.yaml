@@ -126,7 +126,7 @@ spec:
             - {name: AKVORADO_CFG_OUTLET_METADATA_CACHEPERSISTFILE, value: /run/akvorado/metadata.cache}
             - {name: AKVORADO_CFG_OUTLET_FLOW_STATEPERSISTFILE, value: /run/akvorado/flow.state}
           resources:
-            requests: {cpu: 100m, memory: 256Mi}
+            requests: {memory: 256Mi}
             limits: {memory: 1Gi}
           readinessProbe:
             exec: {command: [/usr/local/bin/akvorado, healthcheck]}

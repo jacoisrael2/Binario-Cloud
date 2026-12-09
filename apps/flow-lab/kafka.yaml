@@ -40,7 +40,7 @@ spec:
             - {name: KAFKA_LOG_DIRS, value: /var/lib/kafka/data}
             - {name: KAFKA_HEAP_OPTS, value: "-Xms512m -Xmx512m"}
           resources:
-            requests: {cpu: 200m, memory: 768Mi}
+            requests: {memory: 768Mi}
             limits: {memory: 1280Mi}
           readinessProbe:
             tcpSocket: {port: 9092}
