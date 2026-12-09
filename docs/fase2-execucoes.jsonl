@@ -1,0 +1,6 @@
+{"proto": "ipfix", "rate": 1000, "flows": 200, "t_start_ms": 1796836269321, "t_end_ms": 1796836269466, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 600000, "bytes_reconstructed": 425352000}
+{"proto": "ipfix", "rate": 4096, "flows": 200, "t_start_ms": 1796836283548, "t_end_ms": 1796836283693, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 2457600, "bytes_reconstructed": 1742241792}
+{"proto": "ipfix", "rate": 8192, "flows": 200, "t_start_ms": 1796836297777, "t_end_ms": 1796836297922, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 4915200, "bytes_reconstructed": 3484483584}
+{"proto": "sflow", "rate": 1000, "flows": 600, "t_start_ms": 1796836312001, "t_end_ms": 1796836313229, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 600000, "bytes_reconstructed": 425352000}
+{"proto": "sflow", "rate": 4096, "flows": 600, "t_start_ms": 1796836327315, "t_end_ms": 1796836328545, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 2457600, "bytes_reconstructed": 1742241792}
+{"proto": "sflow", "rate": 8192, "flows": 600, "t_start_ms": 1796836342624, "t_end_ms": 1796836343855, "packets_sampled": 600, "bytes_sampled": 425352, "packets_reconstructed": 4915200, "bytes_reconstructed": 3484483584}

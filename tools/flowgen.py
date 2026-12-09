@@ -88,6 +88,7 @@ def main():
     p.add_argument("--rate", type=int, required=True, help="taxa de amostragem 1:N")
     p.add_argument("--flows", type=int, default=200)
     p.add_argument("--agent", default="192.168.1.230", help="IP do agente (sFlow)")
+    p.add_argument("--flush", type=float, default=6.0, help="segundos até o fluxo batimento (0 desliga)")
     p.add_argument("--domain", type=int, default=1)
     a = p.parse_args()
 
@@ -95,6 +96,8 @@ def main():
     dest = (a.target, EXPORT_PORT[a.proto])
     t0 = int(time.time() * 1000)
     flows = [lab_flow(i) for i in range(a.flows)]
+    if a.proto == "sflow":   # sFlow: cada amostra é 1 pacote; um "fluxo" de N pacotes vira N amostras
+        flows = [dict(f, pkts=1) for f in flows for _ in range(f["pkts"])]
     per_msg = 15 if a.proto == "ipfix" else 5
     seq = 0
     for i in range(0, len(flows), per_msg):
@@ -107,11 +110,20 @@ def main():
         seq += len(chunk)
         time.sleep(0.01)
     t1 = int(time.time() * 1000)
+    if a.flush:
+        # O outlet do Akvorado só avalia o tempo máximo de lote (5 s) quando chega um novo fluxo.
+        # Com tráfego esparso (laboratório) as últimas linhas ficam retidas; um fluxo "batimento"
+        # (taxa 1, origem 198.51.100.254, fora das contas) libera o lote.
+        time.sleep(a.flush)
+        hb = dict(lab_flow(0), src="198.51.100.254", pkts=1)
+        msg = (ipfix_msg(a.domain, seq, [ipfix_record(hb, 1)]) if a.proto == "ipfix"
+               else sflow_datagram(a.agent, seq, [sflow_sample(seq + 1, hb, 1)]))
+        sock.sendto(msg, dest)
 
     pk = sum(f["pkts"] for f in flows)
     by = sum(f["pkts"] * f["size"] for f in flows)
     print(json.dumps({
-        "proto": a.proto, "rate": a.rate, "flows": a.flows, "t_start_ms": t0, "t_end_ms": t1,
+        "proto": a.proto, "rate": a.rate, "flows": len(flows), "t_start_ms": t0, "t_end_ms": t1,
         "packets_sampled": pk, "bytes_sampled": by,
         "packets_reconstructed": pk * a.rate, "bytes_reconstructed": by * a.rate,
     }))
