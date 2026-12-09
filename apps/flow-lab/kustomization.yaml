@@ -1,0 +1,5 @@
+namespace: flow-lab
+resources: [namespace.yaml, kafka.yaml, valkey.yaml, clickhouse.yaml, akvorado.yaml, coletor-expose.yaml]
+configMapGenerator:
+  - name: akvorado-config
+    files: [config/akvorado.yaml, config/inlet.yaml, config/outlet.yaml, config/console.yaml]

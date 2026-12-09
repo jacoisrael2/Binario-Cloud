@@ -1,0 +1,2 @@
+resources:
+  - https://github.com/metallb/metallb/config/native?ref=v0.16.2

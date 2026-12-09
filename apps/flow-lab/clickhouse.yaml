@@ -1,0 +1,63 @@
+# ClickHouse standalone (sem operador, sem Keeper), derivado do compose do Akvorado (clickhouse-server 26.8)
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: clickhouse-config, namespace: flow-lab}
+data:
+  akvorado.xml: |
+    <clickhouse>
+      <!-- logs internos com retenção curta (laboratório) -->
+      <asynchronous_metric_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></asynchronous_metric_log>
+      <metric_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></metric_log>
+      <part_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></part_log>
+      <text_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></text_log>
+      <query_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></query_log>
+      <query_thread_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></query_thread_log>
+      <trace_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></trace_log>
+    </clickhouse>
+---
+apiVersion: v1
+kind: Service
+metadata: {name: clickhouse, namespace: flow-lab}
+spec:
+  selector: {app: clickhouse}
+  ports:
+    - {name: native, port: 9000}
+    - {name: http, port: 8123}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: clickhouse, namespace: flow-lab}
+spec:
+  serviceName: clickhouse
+  replicas: 1
+  selector: {matchLabels: {app: clickhouse}}
+  template:
+    metadata: {labels: {app: clickhouse}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: k8s-master}
+      securityContext: {fsGroup: 101}
+      containers:
+        - name: clickhouse
+          image: docker.io/clickhouse/clickhouse-server:26.8
+          ports: [{containerPort: 9000}, {containerPort: 8123}]
+          env:
+            - {name: CLICKHOUSE_INIT_TIMEOUT, value: "60"}
+            - {name: CLICKHOUSE_SKIP_USER_SETUP, value: "1"}
+          resources:
+            requests: {cpu: 250m, memory: 1Gi}
+            limits: {memory: 3Gi}
+          readinessProbe:
+            httpGet: {path: /ping, port: 8123}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/clickhouse}
+            - {name: config, mountPath: /etc/clickhouse-server/config.d/akvorado.xml, subPath: akvorado.xml}
+      volumes:
+        - name: config
+          configMap: {name: clickhouse-config}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources: {requests: {storage: 20Gi}}

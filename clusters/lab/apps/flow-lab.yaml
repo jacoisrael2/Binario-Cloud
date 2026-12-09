@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flow-lab
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jacoisrael2/Binario-Cloud.git
+    targetRevision: main
+    path: apps/flow-lab
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: flow-lab
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

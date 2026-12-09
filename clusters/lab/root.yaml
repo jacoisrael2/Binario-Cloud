@@ -1,0 +1,17 @@
+# Bootstrap (único kubectl apply manual além do repositório):
+#   kubectl --context kubeadm-master apply -f clusters/lab/root.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: flow-lab-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jacoisrael2/Binario-Cloud.git
+    targetRevision: main
+    path: clusters/lab/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  # Sem syncPolicy.automated no primeiro ciclo; habilitar prune/selfHeal depois de validado.

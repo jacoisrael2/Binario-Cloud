@@ -1,0 +1,17 @@
+# Coletor de flow: IP fixo do MetalLB (L2) e IP de origem preservado (externalTrafficPolicy: Local)
+apiVersion: v1
+kind: Service
+metadata:
+  name: coletor-flow
+  namespace: flow-lab
+  annotations:
+    metallb.io/loadBalancerIPs: 192.168.1.101
+    metallb.io/address-pool: flow-lab
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: {app: akvorado-inlet}
+  ports:
+    - {name: netflow, port: 2055, protocol: UDP}
+    - {name: ipfix, port: 4739, protocol: UDP}
+    - {name: sflow, port: 6343, protocol: UDP}
