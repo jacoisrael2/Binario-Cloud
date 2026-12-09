@@ -20,5 +20,17 @@ Gerador: `tools/flowgen.py` (IPFIX v10 e sFlow v5, stdlib), escolhido por ser de
 - **Teste de falha (UDP):** inlet parado, 100 fluxos enviados: 0 linhas (UDP não é retido; a perda é a janela de queda). Após a volta: 100 de 100.
 - **Teste de falha (Kafka):** outlet parado, 100 fluxos enviados: 0 linhas durante a queda; ao voltar, 100 de 100 (o Kafka reteve sem perda).
 
-## Pendente na fase 2
-Painel no Grafana (Grafana ainda não implantado).
+## Painel Grafana (aceite da fase 2)
+Dashboard `Flow Lab` (Grafana 13.3-slim, plugin ClickHouse 4.25.0), provisionado por ConfigMap: totais, tráfego por exportador (bits/s), top origens e destinos, protocolo/porta, exportador/interface/taxa, ASN/prefixo e sentido.
+
+Conferência: 3 execuções novas (IPFIX 1:1000, IPFIX 1:4096, sFlow 1:8192, 200 fluxos cada) e as consultas dos próprios painéis executadas pela API do Grafana (`/api/ds/query`):
+
+| Painel | Esperado | Grafana |
+|---|---|---|
+| Bytes reconstruídos | 5 652 077 556 | 5 652 077 556 |
+| Pacotes reconstruídos | 7 972 803 | 7 972 803 |
+| Registros | 1 003 (1 000 + 3 batimentos) | 1 003 |
+| Exportadores | 1 | 1 |
+| Bytes por taxa 1000 / 4096 / 8192 | 425 352 000 / 1 742 241 792 / 3 484 483 584 | idem |
+
+Observação: o sFlow não traz ASN (sem extended gateway nem GeoIP), então esses bytes aparecem com ASN 0; o ASN 64496 vem do IPFIX.
