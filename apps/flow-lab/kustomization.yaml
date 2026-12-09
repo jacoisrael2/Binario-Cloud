@@ -1,5 +1,11 @@
 namespace: flow-lab
-resources: [namespace.yaml, kafka.yaml, valkey.yaml, clickhouse.yaml, akvorado.yaml, coletor-expose.yaml]
+resources: [namespace.yaml, kafka.yaml, valkey.yaml, clickhouse.yaml, akvorado.yaml, coletor-expose.yaml, grafana.yaml]
 configMapGenerator:
   - name: akvorado-config
     files: [config/akvorado.yaml, config/inlet.yaml, config/outlet.yaml, config/console.yaml]
+  - name: grafana-datasource
+    files: [datasource.yaml=grafana/datasource.yaml]
+  - name: grafana-dashboards-provider
+    files: [dashboards.yaml=grafana/dashboards.yaml]
+  - name: grafana-dashboards
+    files: [flow-lab.json=grafana/flow-lab.json]

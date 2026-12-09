@@ -27,3 +27,11 @@ Depois, sincronize `metallb`, `metallb-config` e `flow-lab` no ArgoCD. A sincron
 
 ## Coletor
 IP fixo `192.168.1.101` (MetalLB L2), UDP 2055 (NetFlow), 4739 (IPFIX), 6343 (sFlow), `externalTrafficPolicy: Local` para preservar o IP de origem.
+
+## Grafana
+Segredo do admin fora do Git (exceção documentada ao "tudo por GitOps"):
+
+    kubectl --context kubeadm-master -n flow-lab create secret generic grafana-admin --from-literal=password="$(openssl rand -base64 18 | tr -d '/+=')"
+    kubectl --context kubeadm-master -n flow-lab get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d; echo
+    kubectl --context kubeadm-master -n flow-lab port-forward svc/grafana 3000:3000   # usuário: admin
+Plugin `grafana-clickhouse-datasource` 4.25.0 (instalado na partida; o cluster precisa de saída para grafana.com).

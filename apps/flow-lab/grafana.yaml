@@ -1,0 +1,48 @@
+# Grafana 13.3 + plugin ClickHouse; dashboards e datasource provisionados por ConfigMap.
+# Segredo `grafana-admin` (chave `password`) criado fora do Git (ver README).
+apiVersion: v1
+kind: Service
+metadata: {name: grafana, namespace: flow-lab}
+spec:
+  selector: {app: grafana}
+  ports: [{name: http, port: 3000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana, namespace: flow-lab}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata: {labels: {app: grafana}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: k8s-worker01}
+      containers:
+        - name: grafana
+          image: docker.io/grafana/grafana:13.3-slim
+          ports: [{containerPort: 3000}]
+          env:
+            - {name: GF_INSTALL_PLUGINS, value: "grafana-clickhouse-datasource 4.25.0"}
+            - {name: GF_SECURITY_ADMIN_USER, value: admin}
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: grafana-admin, key: password}}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: "false"}
+          resources:
+            requests: {memory: 128Mi}
+            limits: {memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /api/health, port: 3000}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          volumeMounts:
+            - {name: ds, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: dashprov, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: dashboards, mountPath: /var/lib/grafana-dashboards}
+            - {name: data, mountPath: /var/lib/grafana}
+      volumes:
+        - {name: ds, configMap: {name: grafana-datasource}}
+        - {name: dashprov, configMap: {name: grafana-dashboards-provider}}
+        - {name: dashboards, configMap: {name: grafana-dashboards}}
+        - {name: data, emptyDir: {}}
