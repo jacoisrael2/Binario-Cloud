@@ -70,6 +70,21 @@ networks:
 
 metadata:
   providers:
+    # Exportadores sem SNMP (gerador no Pi, OVS): nomes de interface estáticos.
+    - type: static
+      exporters:
+        192.168.1.230:
+          name: lab-gerador
+          skip-missing-interfaces: true
+          ifindexes:
+            1:
+              name: eth-externa
+              description: "Transit: Lab"
+              speed: 1000
+            2:
+              name: eth-interna
+              description: "Interna: Lab"
+              speed: 1000
     - type: snmp
       credentials:
         ::/0:
