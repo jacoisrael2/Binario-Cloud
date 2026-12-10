@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: akvorado
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: akvorado.jaco.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: akvorado-console, port: {number: 8080}}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flow-grafana
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: flow-grafana.jaco.lab
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: grafana, port: {number: 3000}}}

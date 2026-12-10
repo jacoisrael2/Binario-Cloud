@@ -35,3 +35,10 @@ Segredo do admin fora do Git (exceção documentada ao "tudo por GitOps"):
     kubectl --context kubeadm-master -n flow-lab get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d; echo
     kubectl --context kubeadm-master -n flow-lab port-forward svc/grafana 3000:3000   # usuário: admin
 Plugin `grafana-clickhouse-datasource` 4.25.0 (instalado na partida; o cluster precisa de saída para grafana.com).
+
+## Acesso por Ingress (ingress-nginx NodePort)
+
+DNS: `akvorado.jaco.lab` e `flow-grafana.jaco.lab` → IP de um nó (ex.: 192.168.1.241).
+
+- Console: `http://akvorado.jaco.lab:30922`
+- Grafana: `http://flow-grafana.jaco.lab:30922`
