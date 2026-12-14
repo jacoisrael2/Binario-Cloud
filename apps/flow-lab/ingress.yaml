@@ -25,3 +25,24 @@ spec:
           - path: /
             pathType: Prefix
             backend: {service: {name: grafana, port: {number: 3000}}}
+---
+# Acesso pela internet (Cloudflare Tunnel kubeadm-lab; TLS termina na Cloudflare).
+# O console não tem login próprio: a senha vem do Secret akvorado-basic-auth,
+# criado fora do git (kubectl create secret generic ... --from-file=auth=<htpasswd>).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: akvorado-public
+  annotations:
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: akvorado-basic-auth
+    nginx.ingress.kubernetes.io/auth-realm: Akvorado
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: akvorado.jaconetops.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: akvorado-console, port: {number: 8080}}}
